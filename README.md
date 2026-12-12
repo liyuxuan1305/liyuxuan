@@ -2,7 +2,7 @@
 
 为 **ninaiseri.asia** 制作的静态个人网站，使用 **GitHub 保存源码、Vercel 托管、阿里云 DNS 管理域名解析**。无需购买 VPS。字体、插画、样式和脚本随网站提供，无第三方运行依赖。示例作品均有标注，不代表真实履历。
 
-正式网站：https://ninaiseri.asia/ 。GitHub 与 Vercel 已连接，生产分支为 `ninaiseri-site`，自动部署已验证成功。阿里云 DNS 已保存，主域名 HTTPS 和作品交互已验证；www 的证书正在由 Vercel 自动签发。备用地址：https://ninaiseri-site.vercel.app/ 。没有向 GPT Sites 发布本项目。
+正式网站：https://ninaiseri.asia/ 。GitHub 与 Vercel 已连接，生产分支为 `ninaiseri-site`，自动部署已验证成功。阿里云 DNS 已保存，主域名 HTTPS 和作品交互已验证；www 的 HTTPS 也已验证正常。备用地址：https://ninaiseri-site.vercel.app/ 。没有向 GPT Sites 发布本项目。
 
 ## 本地预览与构建
 
@@ -77,4 +77,4 @@ GitHub 自动部署由 Vercel 集成提供，不需要另行创建 GitHub Action
 
 ## 本项目当前 DNS 目标
 
-Vercel 项目于 2026-12-12 显示：根域名 @ 的 A 记录为 216.198.79.1；www 的 CNAME 为 63a7a7d132b45d3b.vercel-dns-017.com。根域名直接连接 Production。原 172.66.3.26 已改为新 A 值，原 162.159.143.30 已暂停，无关 TXT 保持原状。解析已保存并通过 Vercel 验证；www 的证书状态可在项目 Domains 查看。
+Vercel 项目于 2026-12-12 显示：根域名 @ 的 A 记录为 216.198.79.1；www 的 CNAME 为 63a7a7d132b45d3b.vercel-dns-017.com。根域名直接连接 Production。原 172.66.3.26 已改为新 A 值，原 162.159.143.30 已暂停，无关 TXT 保持原状。解析已保存并通过 Vercel 验证；根域名和 www 的 HTTPS 均返回 200；DNS 缓存完全更新前，控制台状态可能短暂波动。
