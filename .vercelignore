@@ -1,0 +1,7 @@
+.git/
+sites/
+outputs/
+deploy/
+node_modules/
+.env
+.env.*

@@ -1,0 +1,12 @@
+{
+  "name": "ninaiseri-personal-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ninaiseri 的个人主页，无第三方运行依赖",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
