@@ -2,7 +2,7 @@
 
 为 **ninaiseri.asia** 制作的静态个人网站，使用 **GitHub 保存源码、Vercel 托管、阿里云 DNS 管理域名解析**。无需购买 VPS。字体、插画、样式和脚本随网站提供，无第三方运行依赖。示例作品均有标注，不代表真实履历。
 
-当前网页已完成本地预览检查，GitHub 仓库连接、Vercel 正式部署及域名切换尚待完成。现有 DNS 未修改；没有向 GPT Sites 发布本项目。
+网站已部署到 https://ninaiseri-site.vercel.app/ ，GitHub 与 Vercel 已连接，生产分支为 `ninaiseri-site`。自定义域名已加入 Vercel，但阿里云 DNS 保存尚未成功，域名切换与 HTTPS 验证待完成。没有向 GPT Sites 发布本项目。
 
 ## 本地预览与构建
 
@@ -74,3 +74,7 @@ GitHub 自动部署由 Vercel 集成提供，不需要另行创建 GitHub Action
 - [Vercel：GitHub 自动部署](https://vercel.com/docs/git/vercel-for-github)
 - [Vercel：自定义域名设置](https://vercel.com/docs/domains/set-up-custom-domain)
 - [Vercel：中国大陆访问说明](https://vercel.com/docs/regions#access-from-mainland-china)
+
+## 本项目当前 DNS 目标
+
+Vercel 项目于 2026-12-12 显示：根域名 @ 的 A 记录为 216.198.79.1；www 的 CNAME 为 63a7a7d132b45d3b.vercel-dns-017.com。根域名以 308 跳转到 www。保存新记录时应暂停旧平台的 A 记录；当前尚未保存成功。
