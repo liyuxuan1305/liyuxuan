@@ -2,7 +2,7 @@
 
 为 **ninaiseri.asia** 制作的静态个人网站，使用 **GitHub 保存源码、Vercel 托管、阿里云 DNS 管理域名解析**。无需购买 VPS。字体、插画、样式和脚本随网站提供，无第三方运行依赖。示例作品均有标注，不代表真实履历。
 
-网站已部署到 https://ninaiseri-site.vercel.app/ ，GitHub 与 Vercel 已连接，生产分支为 `ninaiseri-site`。自定义域名已加入 Vercel，但阿里云 DNS 保存尚未成功，域名切换与 HTTPS 验证待完成。没有向 GPT Sites 发布本项目。
+正式网站：https://ninaiseri.asia/ 。GitHub 与 Vercel 已连接，生产分支为 `ninaiseri-site`，自动部署已验证成功。阿里云 DNS 已保存，主域名 HTTPS 和作品交互已验证；www 的证书正在由 Vercel 自动签发。备用地址：https://ninaiseri-site.vercel.app/ 。没有向 GPT Sites 发布本项目。
 
 ## 本地预览与构建
 
@@ -40,7 +40,7 @@ npm run build
 ## GitHub 与 Vercel 自动部署
 
 1. 本项目使用 `liyuxuan1305/liyuxuan` 仓库的独立 `ninaiseri-site` 分支，源码包括 `public/`、`scripts/`、`package.json`、`vercel.json`、`.gitignore`、`.vercelignore` 和本文档。不要上传 `sites/`、`outputs/`、`.vercel/` 或任何账号凭据。
-2. 登录 Vercel，选择 **Add New → Project → Import Git Repository**，导入该仓库。GitHub 授权范围选择这个仓库即可。
+2. 登录 Vercel，选择 **Add New → Project → Import Git Repository**，导入 `https://github.com/liyuxuan1305/liyuxuan/tree/ninaiseri-site`。GitHub 授权范围选择这个仓库即可。
 3. 使用以下配置；根目录的 `vercel.json` 已声明构建命令和输出目录。
 
 | Vercel 选项 | 值 |
@@ -77,4 +77,4 @@ GitHub 自动部署由 Vercel 集成提供，不需要另行创建 GitHub Action
 
 ## 本项目当前 DNS 目标
 
-Vercel 项目于 2026-12-12 显示：根域名 @ 的 A 记录为 216.198.79.1；www 的 CNAME 为 63a7a7d132b45d3b.vercel-dns-017.com。根域名以 308 跳转到 www。保存新记录时应暂停旧平台的 A 记录；当前尚未保存成功。
+Vercel 项目于 2026-12-12 显示：根域名 @ 的 A 记录为 216.198.79.1；www 的 CNAME 为 63a7a7d132b45d3b.vercel-dns-017.com。根域名直接连接 Production。原 172.66.3.26 已改为新 A 值，原 162.159.143.30 已暂停，无关 TXT 保持原状。解析已保存并通过 Vercel 验证；www 的证书状态可在项目 Domains 查看。
