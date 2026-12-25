@@ -1,10 +1,6 @@
 import { json } from "../lib/config.js";
-import { storageMode, storageReady } from "../lib/storage.js";
+import { storageStatus } from "../lib/ready.js";
 
-export function GET() {
-  return json({
-    ok: true,
-    storageReady: storageReady(),
-    storage: storageMode(),
-  });
+export async function GET() {
+  return json(await storageStatus());
 }

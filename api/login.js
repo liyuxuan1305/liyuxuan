@@ -2,14 +2,14 @@ import { createSession, createUser, sessionCookie, userCount, verifyUser } from 
 import { drivePath } from "../lib/drive.js";
 import { htmlResponse, redirect } from "../lib/page.js";
 import { renderDrive } from "../lib/render.js";
-import { storageReady } from "../lib/storage.js";
+import { missingStorageMessage, storageReady } from "../lib/ready.js";
 
 async function readLogin(request) {
   const form = await request.formData();
   return {
     username: String(form.get("username") || ""),
     password: String(form.get("password") || ""),
-    skin: String(form.get("skin") || "") === "modern" ? "modern" : "classic",
+    skin: String(form.get("skin") || "") === "classic" ? "classic" : "modern",
   };
 }
 
@@ -17,6 +17,7 @@ function loginPage(skin, error, needsSetup) {
   return htmlResponse(renderDrive({
     skin,
     user: "",
+    ready: true,
     error,
     success: "",
     items: [],
@@ -34,7 +35,7 @@ function loginPage(skin, error, needsSetup) {
 
 export async function POST(request) {
   const fields = await readLogin(request);
-  if (!storageReady()) {
+  if (!(await storageReady())) {
     return loginPage(fields.skin, "存储尚未配置，无法登录，也不会创建假会话。", false);
   }
   const user = await verifyUser(fields.username, fields.password);
@@ -48,14 +49,14 @@ export async function POST(request) {
 
 export async function setup(request) {
   const fields = await readLogin(request);
-  if (!storageReady()) {
-    return loginPage(fields.skin, "存储尚未配置，无法创建账户。", false);
+  if (!(await storageReady())) {
+    return loginPage(fields.skin, missingStorageMessage(), false);
   }
   if ((await userCount()) > 0) {
     return loginPage(fields.skin, "账户已存在，请直接登录。", false);
   }
   const created = await createUser(fields.username, fields.password);
   if (created.error) return loginPage(fields.skin, created.error, true);
-  const token = await createSession(created.user);
+  const token = await createSession(created);
   return redirect(drivePath(fields.skin, { ok: "账户已创建。" }), { "Set-Cookie": sessionCookie(token, request) });
 }
