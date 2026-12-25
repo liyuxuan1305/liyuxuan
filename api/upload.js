@@ -5,7 +5,7 @@ import { assertQuota, createPendingFile, finishDirectUpload, saveCompatUpload } 
 import { redirect } from "../lib/page.js";
 import { allowUpload } from "../lib/rate-limit.js";
 import { missingStorageMessage, storageReady } from "../lib/ready.js";
-import { createMultipart, objectMode, presignPart, presignPut, storageErrorCode } from "../lib/objects.js";
+import { createMultipart, objectMode, presignPart, presignPut, r2HostShape, storageErrorCode } from "../lib/objects.js";
 import { query } from "../lib/db.js";
 import { sanitizeFilename, validateUpload } from "../lib/validate.js";
 
@@ -18,7 +18,7 @@ async function rememberUploadError(error) {
   const status = error && error.$metadata && error.$metadata.httpStatusCode
     ? String(error.$metadata.httpStatusCode)
     : "";
-  const value = status ? `${code}:${status}` : code;
+  const value = `${status ? `${code}:${status}` : code} ${r2HostShape()}`;
   try {
     await query(
       `INSERT INTO app_secrets (name, value) VALUES ('last_upload_error', $1)
