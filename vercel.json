@@ -3,6 +3,11 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/**/*.js": {
+      "includeFiles": "migrations/**"
+    }
+  },
   "rewrites": [
     { "source": "/", "destination": "/api/drive?skin=modern" },
     { "source": "/lite", "destination": "/api/drive?skin=classic" },
