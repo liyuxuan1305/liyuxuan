@@ -1,12 +1,18 @@
 {
-  "name": "ninaiseri-personal-site",
+  "name": "ninaiseri-file-share",
   "private": true,
   "version": "1.0.0",
-  "description": "Blank placeholder for ninaiseri.asia",
+  "description": "File sharing site for ninaiseri.asia",
+  "type": "module",
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
+  }
 }
