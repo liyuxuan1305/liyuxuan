@@ -4,7 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/**/*.js": {
+    "api/*.js": {
       "includeFiles": "migrations/**"
     }
   },
@@ -13,16 +13,17 @@
     { "source": "/lite", "destination": "/api/drive?skin=classic" },
     { "source": "/modern", "destination": "/api/drive?skin=modern" },
     { "source": "/login", "destination": "/api/login" },
-    { "source": "/setup", "destination": "/api/setup" },
+    { "source": "/setup", "destination": "/api/login?setup=1" },
     { "source": "/logout", "destination": "/api/logout" },
     { "source": "/upload", "destination": "/api/upload" },
     { "source": "/mkdir", "destination": "/api/mkdir" },
     { "source": "/delete", "destination": "/api/delete" },
     { "source": "/rename", "destination": "/api/rename" },
-    { "source": "/favorite", "destination": "/api/favorite" },
-    { "source": "/restore", "destination": "/api/restore" },
-    { "source": "/open", "destination": "/api/open" },
-    { "source": "/f/:token", "destination": "/api/share?token=:token" }
+    { "source": "/favorite", "destination": "/api/delete?action=favorite" },
+    { "source": "/restore", "destination": "/api/delete?action=restore" },
+    { "source": "/open", "destination": "/api/share?open=1" },
+    { "source": "/f/:token", "destination": "/api/share?token=:token" },
+    { "source": "/api/uploads", "destination": "/api/upload?direct=1" }
   ],
   "headers": [
     {

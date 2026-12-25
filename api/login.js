@@ -33,7 +33,17 @@ function loginPage(skin, error, needsSetup) {
   }), 400);
 }
 
+export async function GET(request) {
+  const url = new URL(request.url);
+  const skin = url.searchParams.get("skin") === "classic" ? "classic" : "modern";
+  return redirect(drivePath(skin, {}));
+}
+
 export async function POST(request) {
+  const url = new URL(request.url);
+  if (url.pathname === "/setup" || url.searchParams.get("setup") === "1") {
+    return setup(request);
+  }
   const fields = await readLogin(request);
   if (!(await storageReady())) {
     return loginPage(fields.skin, "存储尚未配置，无法登录，也不会创建假会话。", false);

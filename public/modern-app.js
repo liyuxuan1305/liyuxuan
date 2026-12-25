@@ -4,18 +4,78 @@
   }
 
   function setProgress(pct) {
+    var box = byId("progress");
     var bar = byId("progress-bar");
+    if (box) box.className = "progress active";
     if (bar) bar.style.width = pct + "%";
+  }
+
+  function finishUpload(id, extra) {
+    var done = new XMLHttpRequest();
+    var payload = { id: id };
+    done.open("PUT", "/api/upload?direct=1", true);
+    done.setRequestHeader("Content-Type", "application/json");
+    done.onreadystatechange = function () {
+      var result;
+      if (done.readyState !== 4) return;
+      result = JSON.parse(done.responseText || "{}");
+      if (done.status >= 400) {
+        alert(result.error || "保存失败。");
+        return;
+      }
+      window.location.href = result.share + (result.deleteToken ? "?deleteToken=" + encodeURIComponent(result.deleteToken) : "");
+    };
+    if (extra) {
+      payload.uploadId = extra.uploadId;
+      payload.parts = extra.parts;
+    }
+    done.send(JSON.stringify(payload));
+  }
+
+  function uploadMultipart(file, init) {
+    var parts = [];
+    var index = 0;
+    function next() {
+      var part;
+      var start;
+      var end;
+      var blob;
+      var put;
+      if (index >= init.parts.length) {
+        finishUpload(init.id, { uploadId: init.uploadId, parts: parts });
+        return;
+      }
+      part = init.parts[index];
+      start = index * init.partSize;
+      end = Math.min(file.size, start + init.partSize);
+      blob = file.slice(start, end);
+      put = new XMLHttpRequest();
+      put.open("PUT", part.url, true);
+      put.onreadystatechange = function () {
+        var etag;
+        if (put.readyState !== 4) return;
+        if (put.status >= 400) {
+          alert("分片上传失败。");
+          return;
+        }
+        etag = put.getResponseHeader("ETag") || "";
+        parts.push({ partNumber: part.partNumber, etag: etag });
+        index += 1;
+        setProgress(Math.round((index / init.parts.length) * 100));
+        next();
+      };
+      put.send(blob);
+    }
+    next();
   }
 
   function uploadDirect(file, folder) {
     var xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/uploads", true);
+    xhr.open("POST", "/api/upload?direct=1", true);
     xhr.setRequestHeader("Content-Type", "application/json");
     xhr.onreadystatechange = function () {
       var init;
       var put;
-      var done;
       if (xhr.readyState !== 4) return;
       if (xhr.status >= 400) {
         alert(xhr.responseText || "上传失败。");
@@ -39,22 +99,13 @@
             alert("直传失败。");
             return;
           }
-          done = new XMLHttpRequest();
-          done.open("PUT", "/api/uploads", true);
-          done.setRequestHeader("Content-Type", "application/json");
-          done.onreadystatechange = function () {
-            var result;
-            if (done.readyState !== 4) return;
-            result = JSON.parse(done.responseText || "{}");
-            if (done.status >= 400) {
-              alert(result.error || "保存失败。");
-              return;
-            }
-            window.location.href = result.share + (result.deleteToken ? "?deleteToken=" + encodeURIComponent(result.deleteToken) : "");
-          };
-          done.send(JSON.stringify({ id: init.id }));
+          finishUpload(init.id);
         };
         put.send(file);
+        return;
+      }
+      if (init.mode === "multipart") {
+        uploadMultipart(file, init);
         return;
       }
       alert("当前环境不能直传大文件。");
@@ -73,7 +124,10 @@
       var fileInput = byId("file");
       var folderInput = uploadForm.folder;
       if (!fileInput || !fileInput.files || !fileInput.files.length) return true;
-      if (fileInput.files[0].size <= 4 * 1024 * 1024) return true;
+      if (fileInput.files[0].size <= 4 * 1024 * 1024) {
+        setProgress(0);
+        return true;
+      }
       uploadDirect(fileInput.files[0], folderInput ? folderInput.value : "");
       return false;
     };

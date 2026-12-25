@@ -54,6 +54,7 @@
           xhr = new XMLHttpRequest();
           if (!xhr.upload) return true;
           xhr.open("POST", uploadForm.action, true);
+          if (byId("progress")) byId("progress").className = "progress active";
           xhr.upload.onprogress = function (event) {
             if (!event.lengthComputable) return;
             bar.style.width = Math.round((event.loaded / event.total) * 100) + "%";

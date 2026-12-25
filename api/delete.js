@@ -1,7 +1,7 @@
 import { ID_PATTERN } from "../lib/config.js";
 import { readSession } from "../lib/auth.js";
 import { drivePath, readMeta } from "../lib/drive.js";
-import { purgeOwned, trashOwned } from "../lib/files.js";
+import { purgeOwned, restoreOwned, setFavorite, trashOwned } from "../lib/files.js";
 import { htmlResponse, redirect } from "../lib/page.js";
 import { renderConfirm } from "../lib/render.js";
 import { storageReady } from "../lib/ready.js";
@@ -28,7 +28,28 @@ async function collectIds(request) {
   };
 }
 
+async function handleFavoriteOrRestore(request) {
+  const url = new URL(request.url);
+  const skin = url.searchParams.get("skin") === "classic" ? "classic" : "modern";
+  const action = url.searchParams.get("action") || (url.pathname === "/restore" ? "restore" : url.pathname === "/favorite" ? "favorite" : "");
+  if (action !== "favorite" && action !== "restore") return null;
+  if (!(await storageReady())) return redirect(drivePath(skin, { err: "存储尚未配置。" }));
+  const session = await readSession(request);
+  if (!session) return redirect(drivePath(skin, { err: "请先登录。" }));
+  const id = url.searchParams.get("id") || "";
+  const item = ID_PATTERN.test(id) ? await readMeta(id) : null;
+  if (!item || item.ownerId !== session.userId) return redirect(drivePath(skin, { err: "找不到这个项目。" }));
+  if (action === "restore") {
+    await restoreOwned(session.userId, id);
+    return redirect(drivePath(skin, { view: "trash", ok: "已恢复。" }));
+  }
+  await setFavorite(session.userId, id, !item.favorite);
+  return redirect(drivePath(skin, { folder: item.parentId || "", ok: item.favorite ? "已取消收藏。" : "已收藏。" }));
+}
+
 async function handle(request) {
+  const special = await handleFavoriteOrRestore(request);
+  if (special) return special;
   const fields = await collectIds(request);
   const back = (key, message) => redirect(drivePath(fields.skin, { folder: fields.folder, [key]: message }));
   if (!(await storageReady())) return back("err", "存储尚未配置，无法删除。");
