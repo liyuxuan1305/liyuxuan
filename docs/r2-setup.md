@@ -6,7 +6,7 @@ Do not paste API keys, secrets, or passwords into chat. Put them only in Vercel 
 
 1. Open https://dash.cloudflare.com and sign in or register.
 2. Left nav: **Storage & databases > R2 > Overview**. Enable R2 only if the free tier checkout is required. Do not buy a paid add-on.
-3. Click **Create bucket**. Name: `nina-drive`. Leave public access off. Do not attach a public `r2.dev` URL.
+3. The private bucket already in use is `ninaiseri`. Leave public access off. Do not attach a public `r2.dev` URL.
 4. Open the bucket, then **Settings > CORS Policy > Add CORS policy**. Allow:
    - `https://ninaiseri.asia`
    - `https://www.ninaiseri.asia`
@@ -15,7 +15,7 @@ Do not paste API keys, secrets, or passwords into chat. Put them only in Vercel 
    - Headers: `Content-Type`
    - Expose: `ETag`
 5. Back on R2 **Overview**, under **Account Details**, click **Manage** next to **API Tokens**.
-6. Create an Account API token with **Object Read & Write**, scoped to `nina-drive` only.
+6. Create an Account API token with **Object Read & Write**, scoped to `ninaiseri` only.
 7. Copy Access Key ID and Secret Access Key into Vercel yourself. Cloudflare will not show the secret again.
 8. S3 endpoint: `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
 
@@ -32,7 +32,7 @@ On project `ninaiseri-site`, set these names for Preview first. Do not change Pr
 - `S3_ENDPOINT`
 - `S3_ACCESS_KEY_ID`
 - `S3_SECRET_ACCESS_KEY`
-- `S3_BUCKET` = `nina-drive`
+- `S3_BUCKET` = `ninaiseri`
 - `S3_REGION` = `auto`
 - `DATABASE_URL`
 - `APP_URL` = `https://ninaiseri.asia`
