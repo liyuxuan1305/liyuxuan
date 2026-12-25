@@ -111,7 +111,7 @@ export async function POST(request) {
     return redirect(`/f/${saved.share.token}?ok=${encodeURIComponent("上传完成。")}${tokenQuery}`);
   } catch (error) {
     if (error && error.code === "STORAGE_MISSING") return back(skin, folder, "err", missingStorageMessage());
-    console.error("upload failed");
+    console.error("upload failed", error && (error.name || error.code || "Error"));
     return back(skin, folder, "err", "保存失败，请稍后重试。");
   }
 }
