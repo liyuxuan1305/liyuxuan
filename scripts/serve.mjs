@@ -19,5 +19,5 @@ const server = createServer(async (req, res) => {
     res.end(req.method === "HEAD" ? undefined : body);
   } catch { res.writeHead(404); res.end("Not found"); }
 });
-server.listen(port, "127.0.0.1", () => console.log(`Ninaiseri preview: http://127.0.0.1:${port}`));
+server.listen(port, "127.0.0.1", () => console.log(`Preview: http://127.0.0.1:${port}`));
 server.on("error", (error) => { console.error(error.message); process.exitCode = 1; });
