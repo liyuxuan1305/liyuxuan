@@ -5,11 +5,30 @@ import { assertQuota, createPendingFile, finishDirectUpload, saveCompatUpload } 
 import { redirect } from "../lib/page.js";
 import { allowUpload } from "../lib/rate-limit.js";
 import { missingStorageMessage, storageReady } from "../lib/ready.js";
-import { createMultipart, objectMode, presignPart, presignPut } from "../lib/objects.js";
+import { createMultipart, objectMode, presignPart, presignPut, storageErrorCode } from "../lib/objects.js";
+import { query } from "../lib/db.js";
 import { sanitizeFilename, validateUpload } from "../lib/validate.js";
 
 function back(skin, folder, key, message) {
   return redirect(drivePath(skin, { folder, [key]: message }));
+}
+
+async function rememberUploadError(error) {
+  const code = storageErrorCode(error);
+  const status = error && error.$metadata && error.$metadata.httpStatusCode
+    ? String(error.$metadata.httpStatusCode)
+    : "";
+  const value = status ? `${code}:${status}` : code;
+  try {
+    await query(
+      `INSERT INTO app_secrets (name, value) VALUES ('last_upload_error', $1)
+       ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value, created_at = NOW()`,
+      [value]
+    );
+  } catch {
+    // Diagnosis must not hide the original save failure.
+  }
+  return code;
 }
 
 async function startDirectUpload(request) {
@@ -111,7 +130,8 @@ export async function POST(request) {
     return redirect(`/f/${saved.share.token}?ok=${encodeURIComponent("上传完成。")}${tokenQuery}`);
   } catch (error) {
     if (error && error.code === "STORAGE_MISSING") return back(skin, folder, "err", missingStorageMessage());
-    console.error("upload failed", error && (error.name || error.code || "Error"));
-    return back(skin, folder, "err", "保存失败，请稍后重试。");
+    const code = await rememberUploadError(error);
+    console.error("upload failed", code, error && error.$metadata && error.$metadata.httpStatusCode);
+    return back(skin, folder, "err", `保存失败，请稍后重试。（${code}）`);
   }
 }
