@@ -1,0 +1,44 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #FFFFFF;
+  color: #222222;
+  font-family: Arial, Tahoma, Verdana, "Microsoft YaHei", SimSun, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.page { padding: 16px; }
+.header { width: 100%; }
+.site-title { font-size: 20px; font-weight: bold; color: #000000; }
+.header-right { text-align: right; font-size: 13px; }
+.header-line { border-bottom: 1px solid #B0B0B0; margin: 8px 0 10px; height: 0; font-size: 0; }
+.page-title { font-size: 16px; font-weight: bold; margin: 0 0 8px; }
+a { color: #0000CC; text-decoration: underline; }
+a:visited { color: #551A8B; }
+.muted, .footer { color: #666666; font-size: 12px; }
+.error { color: #CC0000; }
+.success { color: #008000; }
+.toolbar { background: #F0F0F0; border: 1px solid #B0B0B0; padding: 8px; margin: 0 0 8px; }
+.toolbar form { display: inline; margin-right: 8px; }
+.btn, input[type="submit"] {
+  height: 28px;
+  padding: 0 10px;
+  background: #F0F0F0;
+  color: #000000;
+  border: 1px solid #B0B0B0;
+  border-radius: 2px;
+  font-size: 13px;
+}
+input[type="text"], input[type="password"], input[type="file"] {
+  font-size: 13px;
+  border: 1px solid #B0B0B0;
+}
+.files { width: 100%; border-collapse: collapse; border: 1px solid #B0B0B0; }
+.files th { background: #E6E6E6; border: 1px solid #B0B0B0; text-align: left; height: 30px; padding: 0 6px; }
+.files td { border-bottom: 1px solid #B0B0B0; height: 30px; padding: 0 6px; }
+.files tr.alt td { background: #F7F7F7; }
+.files tr.selected td { background: #DCE8F5; }
+.progress { display: inline-block; width: 160px; height: 14px; border: 1px solid #B0B0B0; background: #FFFFFF; }
+.progress-bar { width: 0; height: 14px; background: #DCE8F5; }
+.footer { margin-top: 10px; padding-top: 6px; border-top: 1px solid #B0B0B0; }

@@ -3,10 +3,16 @@ import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { GET as healthGet } from "../api/health.js";
+import { GET as driveGet } from "../api/drive.js";
+import { POST as loginPost } from "../api/login.js";
+import { POST as setupPost } from "../api/setup.js";
+import { GET as logoutGet, POST as logoutPost } from "../api/logout.js";
 import { POST as uploadPost } from "../api/upload.js";
-import { GET as metaGet } from "../api/meta.js";
+import { POST as mkdirPost } from "../api/mkdir.js";
+import { GET as deleteGet, POST as deletePost } from "../api/delete.js";
+import { GET as renameGet, POST as renamePost } from "../api/rename.js";
+import { GET as openGet } from "../api/open.js";
 import { GET as fileGet } from "../api/file.js";
-import { POST as deletePost } from "../api/delete.js";
 
 const root = fileURLToPath(new URL("../public/", import.meta.url));
 const port = Number(process.env.PORT || 4173);
@@ -14,13 +20,9 @@ const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
-  ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
-  ".txt": "text/plain; charset=utf-8",
   ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".webp": "image/webp",
+  ".txt": "text/plain; charset=utf-8",
 };
 
 async function readBody(req) {
@@ -56,47 +58,47 @@ async function sendWebResponse(res, response, headOnly = false) {
     res.end();
     return;
   }
-  const buffer = Buffer.from(await response.arrayBuffer());
-  res.end(buffer);
+  res.end(Buffer.from(await response.arrayBuffer()));
 }
 
-async function handleApi(req, res) {
+async function routeApp(req, res) {
   const request = await toRequest(req);
   const pathname = new URL(request.url).pathname;
-  let response;
-  if (pathname === "/api/health" && req.method === "GET") response = await healthGet(request);
-  else if (pathname === "/api/upload" && req.method === "POST") response = await uploadPost(request);
-  else if (pathname === "/api/meta" && req.method === "GET") response = await metaGet(request);
+  let response = null;
+  if ((pathname === "/" || pathname === "/modern" || pathname === "/api/drive") && req.method === "GET") response = await driveGet(request);
+  else if ((pathname === "/login" || pathname === "/api/login") && req.method === "POST") response = await loginPost(request);
+  else if ((pathname === "/setup" || pathname === "/api/setup") && req.method === "POST") response = await setupPost(request);
+  else if ((pathname === "/logout" || pathname === "/api/logout") && (req.method === "GET" || req.method === "POST")) {
+    response = req.method === "POST" ? await logoutPost(request) : await logoutGet(request);
+  } else if ((pathname === "/upload" || pathname === "/api/upload") && req.method === "POST") response = await uploadPost(request);
+  else if ((pathname === "/mkdir" || pathname === "/api/mkdir") && req.method === "POST") response = await mkdirPost(request);
+  else if ((pathname === "/delete" || pathname === "/api/delete") && req.method === "GET") response = await deleteGet(request);
+  else if ((pathname === "/delete" || pathname === "/api/delete") && req.method === "POST") response = await deletePost(request);
+  else if ((pathname === "/rename" || pathname === "/api/rename") && req.method === "GET") response = await renameGet(request);
+  else if ((pathname === "/rename" || pathname === "/api/rename") && req.method === "POST") response = await renamePost(request);
+  else if ((pathname === "/open" || pathname === "/api/open") && req.method === "GET") response = await openGet(request);
   else if (pathname === "/api/file" && (req.method === "GET" || req.method === "HEAD")) response = await fileGet(request);
-  else if (pathname === "/api/delete" && req.method === "POST") response = await deletePost(request);
-  else {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Not found");
-    return;
-  }
+  else if (pathname === "/api/health" && req.method === "GET") response = await healthGet(request);
+  if (!response) return false;
   await sendWebResponse(res, response, req.method === "HEAD");
+  return true;
 }
 
 const server = createServer(async (req, res) => {
   try {
-    const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-    if (pathname.startsWith("/api/")) {
-      await handleApi(req, res);
-      return;
-    }
+    if (await routeApp(req, res)) return;
     if (!["GET", "HEAD"].includes(req.method)) {
       res.writeHead(405, { Allow: "GET, HEAD" });
       res.end();
       return;
     }
+    const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
     if (pathname.includes("\\") || pathname.split("/").some((part) => part.startsWith("."))) {
       res.writeHead(403);
       res.end("Forbidden");
       return;
     }
-    let relativePath = pathname === "/" ? "/index.html" : pathname;
-    if (/^\/f\/[A-Za-z0-9_-]+$/.test(pathname)) relativePath = "/share.html";
-    const target = path.resolve(root, `.${relativePath}`);
+    const target = path.resolve(root, `.${pathname}`);
     const relative = path.relative(root, target);
     if (relative.startsWith("..") || path.isAbsolute(relative)) {
       res.writeHead(404);
