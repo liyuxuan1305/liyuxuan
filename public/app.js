@@ -46,31 +46,31 @@
     if (uploadForm && bar && window.XMLHttpRequest && window.FormData) {
       uploadForm.onsubmit = function () {
         var fileInput = byId("file");
+        var file;
+        var xhr;
         if (!fileInput || !fileInput.files || !fileInput.files.length) return true;
-        var xhr = new XMLHttpRequest();
-        if (!xhr.upload) return true;
-        xhr.open("POST", uploadForm.action, true);
-        xhr.upload.onprogress = function (event) {
-          if (!event.lengthComputable) return;
-          var pct = Math.round((event.loaded / event.total) * 100);
-          bar.style.width = pct + "%";
-        };
-        xhr.onreadystatechange = function () {
-          var folder;
-          var skin;
-          var base;
-          if (xhr.readyState !== 4) return;
-          if (xhr.responseURL) {
-            window.location.href = xhr.responseURL;
-            return;
-          }
-          folder = uploadForm.folder ? uploadForm.folder.value : "";
-          skin = uploadForm.skin ? uploadForm.skin.value : "";
-          base = skin === "modern" ? "/modern" : "/";
-          window.location.href = folder ? base + "?folder=" + encodeURIComponent(folder) : base;
-        };
-        xhr.send(new FormData(uploadForm));
-        return false;
+        file = fileInput.files[0];
+        if (file.size <= 4 * 1024 * 1024) {
+          xhr = new XMLHttpRequest();
+          if (!xhr.upload) return true;
+          xhr.open("POST", uploadForm.action, true);
+          if (byId("progress")) byId("progress").className = "progress active";
+          xhr.upload.onprogress = function (event) {
+            if (!event.lengthComputable) return;
+            bar.style.width = Math.round((event.loaded / event.total) * 100) + "%";
+          };
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            if (xhr.responseURL) {
+              window.location.href = xhr.responseURL;
+              return;
+            }
+            window.location.href = "/lite";
+          };
+          xhr.send(new FormData(uploadForm));
+          return false;
+        }
+        return true;
       };
     }
   } catch (err) {

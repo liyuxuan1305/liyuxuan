@@ -11,6 +11,7 @@ html, body {
 .page { padding: 16px; }
 .header { width: 100%; }
 .site-title { font-size: 20px; font-weight: bold; color: #000000; }
+.drop-hint { color: #666666; font-size: 12px; }
 .header-right { text-align: right; font-size: 13px; }
 .header-line { border-bottom: 1px solid #B0B0B0; margin: 8px 0 10px; height: 0; font-size: 0; }
 .page-title { font-size: 16px; font-weight: bold; margin: 0 0 8px; }
@@ -39,6 +40,7 @@ input[type="text"], input[type="password"], input[type="file"] {
 .files td { border-bottom: 1px solid #B0B0B0; height: 30px; padding: 0 6px; }
 .files tr.alt td { background: #F7F7F7; }
 .files tr.selected td { background: #DCE8F5; }
-.progress { display: inline-block; width: 160px; height: 14px; border: 1px solid #B0B0B0; background: #FFFFFF; }
+.progress { display: none; width: 160px; height: 14px; border: 1px solid #B0B0B0; background: #FFFFFF; }
+.progress.active { display: inline-block; }
 .progress-bar { width: 0; height: 14px; background: #DCE8F5; }
 .footer { margin-top: 10px; padding-top: 6px; border-top: 1px solid #B0B0B0; }

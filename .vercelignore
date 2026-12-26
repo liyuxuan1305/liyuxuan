@@ -4,4 +4,4 @@ outputs/
 deploy/
 node_modules/
 .env
-.env.*
+.data/

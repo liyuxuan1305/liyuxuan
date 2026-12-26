@@ -3,16 +3,15 @@ import { readFile, stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { GET as healthGet } from "../api/health.js";
-import { GET as driveGet } from "../api/drive.js";
-import { POST as loginPost } from "../api/login.js";
-import { POST as setupPost } from "../api/setup.js";
+import { GET as driveGet, HEAD as driveHead } from "../api/drive.js";
+import { GET as loginGet, POST as loginPost } from "../api/login.js";
 import { GET as logoutGet, POST as logoutPost } from "../api/logout.js";
-import { POST as uploadPost } from "../api/upload.js";
+import { POST as uploadPost, PUT as uploadPut } from "../api/upload.js";
 import { POST as mkdirPost } from "../api/mkdir.js";
 import { GET as deleteGet, POST as deletePost } from "../api/delete.js";
 import { GET as renameGet, POST as renamePost } from "../api/rename.js";
-import { GET as openGet } from "../api/open.js";
-import { GET as fileGet } from "../api/file.js";
+import { GET as fileGet, HEAD as fileHead } from "../api/file.js";
+import { GET as shareGet, POST as sharePost } from "../api/share.js";
 
 const root = fileURLToPath(new URL("../public/", import.meta.url));
 const port = Number(process.env.PORT || 4173);
@@ -65,19 +64,25 @@ async function routeApp(req, res) {
   const request = await toRequest(req);
   const pathname = new URL(request.url).pathname;
   let response = null;
-  if ((pathname === "/" || pathname === "/modern" || pathname === "/api/drive") && req.method === "GET") response = await driveGet(request);
-  else if ((pathname === "/login" || pathname === "/api/login") && req.method === "POST") response = await loginPost(request);
-  else if ((pathname === "/setup" || pathname === "/api/setup") && req.method === "POST") response = await setupPost(request);
+  if ((pathname === "/" || pathname === "/modern" || pathname === "/lite" || pathname === "/api/drive") && req.method === "GET") {
+    response = await driveGet(request);
+  } else if ((pathname === "/" || pathname === "/lite" || pathname === "/api/drive") && req.method === "HEAD") {
+    response = await driveHead(request);
+  } else if ((pathname === "/login" || pathname === "/api/login" || pathname === "/setup") && req.method === "GET") response = await loginGet(request);
+  else if ((pathname === "/login" || pathname === "/api/login" || pathname === "/setup") && req.method === "POST") response = await loginPost(request);
   else if ((pathname === "/logout" || pathname === "/api/logout") && (req.method === "GET" || req.method === "POST")) {
     response = req.method === "POST" ? await logoutPost(request) : await logoutGet(request);
-  } else if ((pathname === "/upload" || pathname === "/api/upload") && req.method === "POST") response = await uploadPost(request);
+  }   else if ((pathname === "/upload" || pathname === "/api/upload" || pathname === "/api/uploads") && req.method === "POST") response = await uploadPost(request);
+  else if ((pathname === "/upload" || pathname === "/api/upload" || pathname === "/api/uploads") && req.method === "PUT") response = await uploadPut(request);
   else if ((pathname === "/mkdir" || pathname === "/api/mkdir") && req.method === "POST") response = await mkdirPost(request);
-  else if ((pathname === "/delete" || pathname === "/api/delete") && req.method === "GET") response = await deleteGet(request);
+  else if ((pathname === "/delete" || pathname === "/api/delete" || pathname === "/favorite" || pathname === "/restore") && req.method === "GET") response = await deleteGet(request);
   else if ((pathname === "/delete" || pathname === "/api/delete") && req.method === "POST") response = await deletePost(request);
   else if ((pathname === "/rename" || pathname === "/api/rename") && req.method === "GET") response = await renameGet(request);
   else if ((pathname === "/rename" || pathname === "/api/rename") && req.method === "POST") response = await renamePost(request);
-  else if ((pathname === "/open" || pathname === "/api/open") && req.method === "GET") response = await openGet(request);
-  else if (pathname === "/api/file" && (req.method === "GET" || req.method === "HEAD")) response = await fileGet(request);
+  else if ((pathname === "/open" || pathname.startsWith("/f/") || pathname === "/api/share") && req.method === "GET") response = await shareGet(request);
+  else if (pathname === "/api/share" && req.method === "POST") response = await sharePost(request);
+  else if (pathname === "/api/file" && req.method === "GET") response = await fileGet(request);
+  else if (pathname === "/api/file" && req.method === "HEAD") response = await fileHead(request);
   else if (pathname === "/api/health" && req.method === "GET") response = await healthGet(request);
   if (!response) return false;
   await sendWebResponse(res, response, req.method === "HEAD");

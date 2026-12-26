@@ -137,13 +137,17 @@ input[type="text"], input[type="password"], input[type="file"] {
 }
 
 .progress {
-  display: inline-block;
+  display: none;
   width: 160px;
   height: 14px;
   border: 1px solid #B0B0B0;
   background: #FFFFFF;
   vertical-align: middle;
   margin-left: 8px;
+}
+
+.progress.active {
+  display: inline-block;
 }
 
 .progress-bar {

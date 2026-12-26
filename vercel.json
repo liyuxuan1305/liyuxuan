@@ -3,17 +3,27 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "migrations/**"
+    }
+  },
   "rewrites": [
-    { "source": "/", "destination": "/api/drive" },
+    { "source": "/", "destination": "/api/drive?skin=modern" },
+    { "source": "/lite", "destination": "/api/drive?skin=classic" },
     { "source": "/modern", "destination": "/api/drive?skin=modern" },
     { "source": "/login", "destination": "/api/login" },
-    { "source": "/setup", "destination": "/api/setup" },
+    { "source": "/setup", "destination": "/api/login?setup=1" },
     { "source": "/logout", "destination": "/api/logout" },
     { "source": "/upload", "destination": "/api/upload" },
     { "source": "/mkdir", "destination": "/api/mkdir" },
     { "source": "/delete", "destination": "/api/delete" },
     { "source": "/rename", "destination": "/api/rename" },
-    { "source": "/open", "destination": "/api/open" }
+    { "source": "/favorite", "destination": "/api/delete?action=favorite" },
+    { "source": "/restore", "destination": "/api/delete?action=restore" },
+    { "source": "/open", "destination": "/api/share?open=1" },
+    { "source": "/f/:token", "destination": "/api/share?token=:token" },
+    { "source": "/api/uploads", "destination": "/api/upload?direct=1" }
   ],
   "headers": [
     {
@@ -21,7 +31,7 @@
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; frame-src 'self'; connect-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'" },
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.r2.cloudflarestorage.com; media-src 'self' https://*.r2.cloudflarestorage.com; frame-src 'self' https://*.r2.cloudflarestorage.com; connect-src 'self' https://*.r2.cloudflarestorage.com; form-action 'self' https://*.r2.cloudflarestorage.com; base-uri 'self'; object-src 'none'; frame-ancestors 'none'" },
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     }
